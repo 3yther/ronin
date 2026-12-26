@@ -81,5 +81,5 @@ export function createStorm({ cam, renderer, kat, ron, stars, birth, bolts }) {
     if (k < 1) { const v = veil.material.uniforms; v.uA.value = .85 * (1 - sm(.6, .98, k)); v.uW.value = .8 * kick(c, 24); renderer.autoClear = false; veil.render(renderer); renderer.autoClear = true; } }
   const ink = t => { const c = t - X.strike; return c < 0 || c >= .165 ? 0 : c < .05 ? 1 : c < .10 ? 2 : c < .132 ? 1 : 3; };
   const reset = () => { U.uCalm.value = 0; U.uBlast.value[0].w = 0; U.uBlastOn.value = 0; stars.visible = true; };
-  return { X, camera, world, paint, over: overlay, reset, tests: [.4, 1.0, 1.4, 1.7, 2.5, 3.3] };
+  return { X, solo: t => t >= X.ride, camera, world, paint, over: overlay, reset, tests: [.4, 1.0, 1.4, 1.7, 2.5, 3.3] };
 }

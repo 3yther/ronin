@@ -11,5 +11,5 @@ export function createWays(ctx) {
   const films = { expand, storm: createFilm(createStorm(more)), moon: createFilm(createMoonfall(more)), water: createFilm(createWater(more)), eye: createFilm(createEye(more)) }; let on = expand;
   return { films, mind, names: Object.keys(films), pick(n) { on = films[n] || expand; return this; }, get film() { return on; }, get name() { return Object.keys(films).find(k => films[k] === on); }, get X() { return on.X; },
     camera() { on.camera(); }, tick(dt) { on.tick(dt); }, render(rt, to) { on.render(rt, to); }, top(W, H) { on.top(W, H); }, impact: () => on.impact(), play(f) { on.play(f); }, seek(t) { on.seek(t); }, clear() { on.clear(); }, prepare(step, draw) { on.prepare(step, draw); }, pace: () => on.pace(), free() { on.free(); },
-    get t() { return on.t; }, get active() { return on.active; }, get rest() { return on.rest; } };
+    get t() { return on.t; }, get active() { return on.active; }, get solo() { return !!on.solo; }, get rest() { return on.rest; } };
 }

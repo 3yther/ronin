@@ -186,7 +186,7 @@ function ghost(a){ if(a===ghostA)return; if(!ghosts.length)ron.traverse(o=>{if(o
   ghostA=a; }
 const LV=new THREE.Vector3();
 let vidTex=null,kRT=null,plTex=null,filmReady=false;const cc0=new THREE.Color();
-function draw(){ const g=grade.material.uniforms; renderer.setRenderTarget(rt);renderer.render(scene,cam);const src=xp.active?xr:rt;if(xp.active)xp.render(rt,xr);
+function draw(){ const g=grade.material.uniforms; renderer.setRenderTarget(rt);if(!xp.solo)renderer.render(scene,cam);const src=xp.active?xr:rt;if(xp.active)xp.render(rt,xr);
   if(post.on){ LV.copy(U.uMoon.value).multiplyScalar(300).add(cam.position).project(cam);const lx=LV.x*.5+.5,ly=LV.y*.5+.5;
     const run=(p,to)=>{renderer.setRenderTarget(to);p.render(renderer);};
     pDown.material.uniforms.t.value=src.texture;pDown.material.uniforms.px.value.set(1/rt.width,1/rt.height);pDown.material.uniforms.uL.value.set(lx,ly);pDown.material.uniforms.uAs.value=cam.aspect;run(pDown,q1);

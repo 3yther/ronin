@@ -1,5 +1,5 @@
 // What every way in shares: the clock, the noise, a full-screen painter, and a stand-in for each film's own shots.
-// A film is { X, camera, world, paint, over, impact, reset, tests }. Its times are in seconds, and seek() can hold any of them still.
+// A film is { X, camera, world, paint, over, impact, solo, reset, tests }; solo says when the field is out of sight and needn't be drawn. Its times are in seconds, and seek() can hold any of them still.
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, k) => a + (b - a) * k;
@@ -18,7 +18,7 @@ export function createFilm(f, renderer) {
   let t = -1, done = null, told = false, freeze = false, shown = 0; const laps = [];
   const at = () => { f.world?.(t); };
   return {
-    X: f.X, get t() { return t; }, get active() { return t >= 0; }, get rest() { return !freeze && told && t >= f.X.arrive && shown > 1; }, free() { freeze = false; },
+    X: f.X, get t() { return t; }, get active() { return t >= 0; }, get solo() { return t >= 0 && !!f.solo?.(t); }, get rest() { return !freeze && told && t >= f.X.arrive && shown > 1; }, free() { freeze = false; },
     camera() { if (t >= 0) f.camera(t); },
     tick(dt) { if (t < 0) return; if (!freeze && t < f.X.arrive) laps.push(performance.now()); if (!freeze) t = Math.min(f.X.arrive, t + dt); at(); if (t >= f.X.arrive && !told) { told = true; done?.(); } },
     render(rt, to) { f.paint(rt, to, t); },

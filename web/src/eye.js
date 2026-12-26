@@ -26,7 +26,7 @@ export function createEye({ cam, renderer, ron, stars, birth }) {
       float tw=uD; vec2 w=q; w+=(vec2(nn(q*7.+tw*31.),nn(q*7.+9.+tw*17.))-.5)*.0045; float x=w.x/1.02,e=max(1.-x*x,0.),tl=.095*x-.01;
       float U_=tl+.355*pow(max(1.-pow(abs(x+.13*e),2.5),0.),.78),L_=tl-.225*pow(max(1.-pow(abs(x-.20*e),2.3),0.),.86); float lid=mix(L_+.012*e,U_,uO); float inx=step(abs(x),1.);
       // the band of light the hat lets through
-      float hat=.50+.10*x-.05*x*x,chin=-.50+.16*x+.05*sin(x*3.); float lit=ed(hat-w.y+.012*nn(vec2(x*40.,2.)))*ed(w.y-chin); lit*=1.-ed(-1.33+.20*w.y-w.x)*1.;
+      float hat=.50+.10*x-.05*x*x,chin=-.50+.16*x+.05*sin(x*3.); float lit=ed(hat-w.y+.012*nn(vec2(x*40.,2.)))*ed(w.y-chin); lit*=1.-ed(-1.37+.17*w.y+.30*w.y*w.y-w.x)*1.;
       vec3 S=vec3(.013,.024,.036),Lt=vec3(.118,.140,.146),mid=vec3(.046,.064,.078); vec3 c=mix(S,Lt,lit);
       c=mix(c,vec3(.168,.176,.166),lit*ed(.055+.05*x-abs(w.y-(-.30+.17*x))+.05*sin(x*2.+1.))*smoothstep(-1.,-.6,x)*.9); // where the light sits on the cheek
       float sb=.30+.17*x+.16*x*x*step(0.,-x)-.10*smoothstep(-.9,-.1,x)+.17*smoothstep(-.55,.75,x)-.30*smoothstep(-.92,-1.25,x),soc=ed(w.y-sb)*lit; c=mix(c,mid,soc); // the hollow under the brow, one flat tone
@@ -51,10 +51,10 @@ export function createEye({ cam, renderer, ron, stars, birth }) {
       float bx_=(w.x+.02)/1.30,by=.560+.225*bx_-.13*bx_*bx_-.035*uLit-.02*(1.-uO); float bw=.078*smoothstep(-1.,-.72,bx_)*pow(max(1.-bx_,0.)/1.6,.55)*step(bx_,1.); float hair=nn(vec2((w.x*.62-w.y*1.5)*40.,w.y*5.))*.7+nn(vec2((w.x*.62-w.y*1.6)*95.,2.))*.4; float bd=abs(w.y-by)-bw*(.72+.55*hair); ink=max(ink,ed(-bd)); 
       // a few hairs the wind has pulled across
       for(int i=0;i<5;i++){ float fi=float(i),k=clamp((1.35-w.y)/(1.55+.32*fract(fi*.61+.1)),0.,1.),wv=(sin(uD*7.+k*3.5+fi*1.3)*.6+sin(uD*15.+fi*2.1)*.3)*k*k; float A=.10+.85*fract(fi*.73+.35),B=.75+.95*fract(fi*.41+.62),sx=.52+.30*fi-.10*fract(fi*.5)*3.+A*k-B*k*k+.14*wv; float slope=1.+.6*abs(A-2.*B*k); ink=max(ink,ln((w.x-sx)/slope,(.004+.011*fract(fi*.37+.2))*sin(3.1416*min(k*.9+.1,1.))*step(k,.995)*step(-9.,w.y))*uHa*step(0.,1.35-w.y)); }
-      c=mix(c,K,ink); c+=vec3(.22,.30,.34)*ln(w.x-(-1.33+.20*w.y),.006)*ed(hat-w.y)*step(chin,w.y)*.7; return vec4(c,op); }
+      c=mix(c,K,ink); c+=vec3(.22,.30,.34)*ln(w.x-(-1.37+.17*w.y+.30*w.y*w.y),.006)*ed(hat-w.y)*step(chin,w.y)*.7; return vec4(c,op); }
     void main(){ if(uE<.5){ vec4 s=texture2D(t,v); vec3 c=vec3(0.); float w=0.; vec2 d=v-uC; for(int i=0;i<14;i++){ float k=float(i)/13.; c+=texture2D(t,uC+d*(1.-uB*k)).rgb*(1.-.5*k); w+=1.-.5*k; } vec2 p=d*vec2(uAs,1.); float an=atan(p.y,p.x),n=pow(nn(vec2(an*38.,uD*61.)),7.)*2.2+pow(nn(vec2(an*90.,uD*37.)),9.)*2.; c=c/w; float r=length(p); c+=vec3(.34,.42,.46)*min(n,1.)*smoothstep(.22,.85,r)*uB*4.; c*=1.-smoothstep(.15,.95,r)*uB*2.4; gl_FragColor=vec4(max(c,0.),s.a); return; }
       vec2 p=(v*2.-1.)*vec2(uAs,1.)/min(1.,uAs/1.5); p*=1.02; vec2 o=vec2(-.02,.045)+uLk; vec2 q=mix(p,p/uZ+o*(1.-1./uZ),1.); vec4 f=face(q); vec3 c=f.rgb; 
-      if(uZ>1.4){ float k=.035*smoothstep(1.4,4.,uZ)*(1.-uIn); vec3 m=c; for(int i=1;i<4;i++){ float s=1.-k*float(i); m+=face((q-o)*s+o).rgb; } c=m/4.; }
+      if(uZ>1.4){ float k=.035*smoothstep(1.4,4.,uZ)*(1.-uIn); vec3 m=c; m+=face((q-o)*(1.-k*(.6+1.6*hh(v*731.+uT)))+o).rgb; c=m*.5; }
       float r=length(p),an=atan(p.y,p.x); float n=pow(nn(vec2(an*31.,uD*53.)),6.)*2.+pow(nn(vec2(an*83.,uD*41.)),8.)*2.; c=mix(c,vec3(.002,.003,.006),min(n,1.)*smoothstep(1.05,1.75,r)*uB); // focus lines, in ink
       c*=1.-.45*smoothstep(1.,2.1,r)*(1.-uIn); if(uNeg>.5){ float g=dot(c,vec3(.33)); c=mix(vec3(.50,.49,.46),vec3(.002),smoothstep(.074,.080,g)); if(f.a>.5&&length(q-o)<.385)c=mix(vec3(.02,.55,.75),vec3(.002),step(length(q-o),uPu)); }
       c=mix(c,vec3(.0016,.0040,.0080),uGone); gl_FragColor=vec4(max(c,0.),1.); }`);
@@ -73,5 +73,5 @@ export function createEye({ cam, renderer, ron, stars, birth }) {
     renderer.setRenderTarget(to); pass.render(renderer); }
   function overlay(W, H, t) { if (t < X.inside - .30) return; const k = span(X.inside - .30, X.arrive - .06, t), g = out(span(X.inside - .30, X.arrive - .35, t), 2.6), s = t >= X.arrive - .35 ? 1 : mix(.015, 1, g);
     birth.arrive(renderer, W, H, { way: 1, b: Math.max(.0001, Math.min(1, k * 1.02)), back: sm(X.inside + .55, X.inside + 1.35, t), t, a: sm(X.inside - .30, X.inside, t) * mix(1.4, 1, k), glow: sm(.35, .97, k), spin: -1.6 * Math.pow(1 - k, 2.4), near: 0, at: s === 1 ? null : { x: 0, y: 0, k: s }, tint: COLD }); }
-  return { X, camera, world, paint, over: overlay, reset: () => { stars.visible = true; }, tests: [.4, .8, 1.3, X.snap + .02, 2.4, 3.2] };
+  return { X, solo: t => t >= X.cut, camera, world, paint, over: overlay, reset: () => { stars.visible = true; }, tests: [.4, .8, 1.3, X.snap + .02, 2.4, 3.2] };
 }
