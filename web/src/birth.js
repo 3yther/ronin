@@ -26,5 +26,14 @@ export function createBirth(mind, hot) {
     const u = mind.U; u.uG.value = g; u.uB.value = b; u.uTi.value = t; u.uGlow.value = sm(.05, .6, b); u.uHot.value.copy(hot); U.uBk.value = back; U.uG.value = g; U.uB.value = b; U.uAs.value = W / H;
     const auto = r.autoClear, ca = r.getClearAlpha(); r.getClearColor(cc); r.setClearColor(0, 0); r.setRenderTarget(rt); r.clear(); r.render(mind.scene, mind.cam); r.setClearColor(cc, ca); r.setRenderTarget(null); r.autoClear = false; lay.render(r); r.autoClear = auto;
   }
-  return { render };
+  // The quieter arrivals: the hive mind in one of its other ways, over whatever the film has painted. at: { x, y, k } moves and scales it.
+  const P = { t: { value: rt.texture }, uBk: { value: 0 }, uA: { value: 1 }, uAt: { value: new THREE.Vector3(0, 0, 1) }, uCh: { value: 0 } };
+  const plain = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: P, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',
+    fragmentShader: `uniform sampler2D t; uniform float uBk,uA,uCh; uniform vec3 uAt; varying vec2 v; vec3 g(vec2 p){ return p.x<0.||p.y<0.||p.x>1.||p.y>1.?vec3(0.):texture2D(t,p).rgb; } void main(){ vec2 p=uAt.z==1.&&uAt.x==0.&&uAt.y==0.?v:(v-.5-uAt.xy)/uAt.z+.5; vec3 c=g(p); if(uCh>0.){ vec2 q=(p-.5)*uCh; c=vec3(g(p+q).r,c.g,g(p-q).b); } gl_FragColor=vec4(c*uA+uBk*vec3(${[16, 8, 0].map(b => ((BACK >> b & 255) / 255).toFixed(5)).join()}),uBk); }` }));
+  function arrive(r, W, H, { way, b, back, t, a = 1, glow = 1, spin = 0, near = 0, at = null, split = 0, tint = hot }) {
+    const q = r.getPixelRatio(), pw = Math.round(W * q), ph = Math.round(H * q); if (rt.width !== pw || rt.height !== ph) rt.setSize(pw, ph); mind.frame(W, H, q, spin, near);
+    const u = mind.U; u.uWay.value = way; u.uG.value = 1; u.uB.value = b; u.uTi.value = t; u.uGlow.value = glow; u.uHot.value.copy(tint); P.uBk.value = back; P.uA.value = a; P.uCh.value = split; at ? P.uAt.value.set(at.x, at.y, at.k) : P.uAt.value.set(0, 0, 1);
+    const auto = r.autoClear, ca = r.getClearAlpha(); r.getClearColor(cc); r.setClearColor(0, 0); r.setRenderTarget(rt); r.clear(); r.render(mind.scene, mind.cam); r.setClearColor(cc, ca); r.setRenderTarget(null); r.autoClear = false; plain.render(r); r.autoClear = auto; u.uWay.value = 0;
+  }
+  return { render, arrive };
 }

@@ -102,7 +102,7 @@ export function katana(){
   const kY=Y0+.012+L;oval(.0182,.0124,.0016,kY-.0012,oldGold);
   const kg=new THREE.SphereGeometry(1,56,28,0,Math.PI*2,0,Math.PI/2),kp=kg.attributes.position;for(let i=0;i<kp.count;i++){const y=kp.getY(i),r=Math.hypot(kp.getX(i),kp.getZ(i))||1,k=Math.pow(Math.max(0,1-y**3.4),.5)/r;kp.setXYZ(i,kp.getX(i)*k*.0180,kY+y*.0118,kp.getZ(i)*k*.0122);}add(kg,shakudo);
   for(const z of [1,-1]){const r=new THREE.TorusGeometry(.0026,.0008,10,24);r.translate(0,kY+.0052,z*.0119);add(r,oldGold);}
-  const c1=ribbon(.34,.013,0xa3161a,.8,1.3);c1.position.set(.004,kY+.004,.0128);const c2=ribbon(.26,.011,0x8a1014,1,4.1);c2.position.set(.004,kY+.002,.0118);G.add(c1,c2);
+  const c1=ribbon(.34,.013,0xa3161a,.8,1.3);c1.position.set(.004,kY+.004,.0128);const c2=ribbon(.26,.011,0x8a1014,1,4.1);c2.position.set(.004,kY+.002,.0118);G.add(c1,c2);G.userData.cord=[c1,c2];
   G.scale.setScalar(1.72);return G;
 }
 export function torii(){

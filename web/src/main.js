@@ -6,7 +6,7 @@ import {ground,blades,plumes,lilies,leaves,mist,wisps,weather,fireflies,birds,bu
 import {makeBanners,X0,STEP} from './banners.js'; import {stroke} from './brush.js';
 import {createAsfa} from './asfa.js';
 import {createMorning} from './morning.js';
-import {createExpand} from './expand.js';
+import {createWays} from './ways.js';
 
 const $=s=>document.querySelector(s), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), ease=t=>1-Math.pow(1-t,4);
 const send=m=>{try{window.webkit.messageHandlers.ronin.postMessage(m);}catch{window.__sent=(window.__sent||[]).concat(m);}};
@@ -94,7 +94,7 @@ let ratio=1.3,W=0,H=0;
 function fit(){W=innerWidth;H=innerHeight;if(!W||!H)return;const d=Math.min(devicePixelRatio||1,ratio);renderer.setPixelRatio(d);renderer.setSize(W,H,false);const pw=Math.round(W*d),ph=Math.round(H*d);rt.setSize(pw,ph);xr.setSize(pw,ph);for(const t of [q1,q2,shT])t.setSize(pw>>2,ph>>2);for(const t of [e1,e2])t.setSize(pw>>3,ph>>3);cam.aspect=W/H;cam.fov=FOV=W/H<1.5?49:45;cam.updateProjectionMatrix();}
 addEventListener('resize',()=>{fit();layout();});
 
-const xp=createExpand({scene,cam,renderer,ron,kat,lil,stars:vault.group});
+const xp=createWays({scene,cam,renderer,ron,kat,lil,tor,stars:vault.group});
 // ── state ──
 // The game banners are switched off. Set this to true to bring them back.
 const GAMES=false;
@@ -221,7 +221,7 @@ function btn(text,seed,fn,cls=''){const b=document.createElement('button');b.cla
 function slash(x,y){if(still)return;const s=$('#cut');s.style.setProperty('--x',x+'px');s.style.setProperty('--y',y+'px');s.classList.remove('go');void s.offsetWidth;s.classList.add('go');}
 function launch(id,x,y){slash(x??W/2,y??H/2);setTimeout(()=>send({type:'launch',id}),still?0:170);}
 const asfa=createAsfa({send,still,expand:xp,warm:()=>xp.prepare(step,draw),snap:()=>{draw();const c=document.createElement('canvas'),q=renderer.domElement;c.width=q.width;c.height=q.height;c.getContext('2d').drawImage(q,0,0);return c;}});
-const asfaBtn=()=>{const b=btn('ASFA',45,()=>asfa.enter(),'red');b.addEventListener('pointerenter',asfa.warm);return b;};setTimeout(asfa.warm,9000);
+const asfaBtn=()=>{const b=btn('ASFA',45,()=>asfa.enter(),'red');b.addEventListener('pointerenter',()=>asfa.warm());return b;};setTimeout(()=>asfa.warm(),9000);
 const morning=createMorning({open:p=>asfa.enter(p)});
 function build(){
   const m=$('#menu');m.innerHTML='';data.menu.map(byId).filter(Boolean).slice(0,8).forEach((a,i)=>m.append(btn(a.name,i+3,e=>launch(a.id,e.clientX||undefined,e.clientY||undefined))));
@@ -306,7 +306,7 @@ window.ronin={async receive(m){
   else if(m.type==='pause'){paused=m.on;if(!paused){last=performance.now()-40;fpsT=performance.now();frames=0;}}
   else if(m.type==='power'){fps=m.low?24:30;ratio=m.low?Math.min(1,cap):cap;fit();}
   else if(m.type==='status')status(m);else if(m.type==='away')away=m.on;else if(m.type==='preview'){preview=m.look;flyOn=-1;flyT=4;flock.visible=false;aim();$('#pv').textContent=m.label?`Preview: ${m.label}`:'';}else if(m.type==='music')music(m.track);else if(m.type==='intro')intro();else if(m.type==='move')move(m.x,m.y);else if(m.type==='home'){scroll(false);go('home');}
- },xp,go,snap,scroll,poseScroll,duel,vault,asfa,morning,post,grade,pace(){const r=PACE.filter(v=>v<0).map(v=>-v),d=[];for(let i=1;i<r.length;i++)d.push(r[i]-r[i-1]);const f=[];for(let i=0;i<PACE.length;i++)if(PACE[i]>0&&PACE[i]>1000){f.push([PACE[i],PACE[i+1],PACE[i+2]]);i+=2;}const fi=[];for(let i=1;i<f.length;i++)fi.push(f[i][0]-f[i-1][0]);const q=(a,p)=>{a=[...a].sort((x,y)=>x-y);return +(a[Math.floor(a.length*p)]||0).toFixed(1)};return JSON.stringify({raf:[q(d,.5),q(d,.95)],frame:[q(fi,.5),q(fi,.9),q(fi,.99)],step:[q(f.map(x=>x[1]),.5),q(f.map(x=>x[1]),.95)],draw:[q(f.map(x=>x[2]),.5),q(f.map(x=>x[2]),.95)],n:fi.length});},sunHeight,moonPhase,bow(){ron.userData.bow();},ron:()=>({...ron.userData.S,xy:ronXY}),flyNow(){flyOn=5.5;flyDir=1;flock.material.uniforms.uDir.value=1;flock.userData={y:10,z:-38,v:5};},step,draw,bench(){const gl=renderer.getContext(),px=new Uint8Array(4),names=['sky','ground','nearGrass','farGrass','plumes','lilies','mist','leaves','wisps','weather','hill','katana'],kids=scene.children.slice(0,12);paused=true;
+ },L:{cam,ron,kat,scene},xp,go,snap,scroll,poseScroll,duel,vault,asfa,morning,post,grade,pace(){const r=PACE.filter(v=>v<0).map(v=>-v),d=[];for(let i=1;i<r.length;i++)d.push(r[i]-r[i-1]);const f=[];for(let i=0;i<PACE.length;i++)if(PACE[i]>0&&PACE[i]>1000){f.push([PACE[i],PACE[i+1],PACE[i+2]]);i+=2;}const fi=[];for(let i=1;i<f.length;i++)fi.push(f[i][0]-f[i-1][0]);const q=(a,p)=>{a=[...a].sort((x,y)=>x-y);return +(a[Math.floor(a.length*p)]||0).toFixed(1)};return JSON.stringify({raf:[q(d,.5),q(d,.95)],frame:[q(fi,.5),q(fi,.9),q(fi,.99)],step:[q(f.map(x=>x[1]),.5),q(f.map(x=>x[1]),.95)],draw:[q(f.map(x=>x[2]),.5),q(f.map(x=>x[2]),.95)],n:fi.length});},sunHeight,moonPhase,bow(){ron.userData.bow();},ron:()=>({...ron.userData.S,xy:ronXY}),flyNow(){flyOn=5.5;flyDir=1;flock.material.uniforms.uDir.value=1;flock.userData={y:10,z:-38,v:5};},step,draw,bench(){const gl=renderer.getContext(),px=new Uint8Array(4),names=['sky','ground','nearGrass','farGrass','plumes','lilies','mist','leaves','wisps','weather','hill','katana'],kids=scene.children.slice(0,12);paused=true;
   const ms=(n=14)=>{const f=()=>{step(.01);draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);};f();f();const t=performance.now();for(let i=0;i<n;i++)f();return +((performance.now()-t)/n).toFixed(1);};
   const r={all:ms()};kids.forEach((k,i)=>{k.visible=false;r['-'+names[i]]=ms(8);k.visible=true;});post.on=false;r['-lens']=ms(8);post.on=true;const o=ratio;for(const q of [1,.8]){ratio=q;fit();r['ratio'+q]=ms(8);}ratio=o;fit();r.allAgain=ms();paused=false;return JSON.stringify(r);},set introT(v){introT=v;},set paused(v){paused=v;},info:()=>({fps:window.__fps,w:W,h:H,view,ratio,games:items.length,apps:data.apps.length,calls:renderer.info.render.calls})};
 (async()=>{fit();document.body.dataset.view='home';await Promise.all([document.fonts.load('40px Yuji'),loadPeaks().catch(e=>send({type:'log',msg:''+e}))]);clock();step(.001);if(!window.__test){draw();requestAnimationFrame(loop);}send({type:'ready'});})();
