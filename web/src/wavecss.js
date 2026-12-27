@@ -12,7 +12,7 @@ export const WAVE_CSS = `
 .wave #date,.wave #wx,.wave #pv,.wave #today3,.wave #title,.wave #artist,.wave #menu .lbl,.wave #sc .lbl{text-shadow:0 0 12px var(--w-halo),0 0 4px var(--w-halo),0 0 2px var(--w-halo)}
 .wave #time,.wave #date{display:inline-block;position:static;width:auto;height:auto;clip-path:none;overflow:visible;font:400 clamp(21px,min(1.75vw,2.9vh),36px)/1.15 Yuji,serif;text-shadow:0 0 12px var(--w-halo),0 0 4px var(--w-halo),0 0 2px var(--w-halo)}.wave #time{margin-right:.7em}
 .wave #wx{display:flex;flex-wrap:wrap;column-gap:1.1em;font-size:clamp(14.5px,min(1.06vw,1.75vh),21px);margin-top:.15em}
-.wave #today3{margin-top:.55em;max-width:none;font-size:clamp(15px,min(1.14vw,1.9vh),23px);line-height:1.38}.wave #today3 li{margin-bottom:.22em}.wave #today3 li::before{color:var(--w-num,#a8281c);font-weight:600}
+.wave #today3{margin-top:.55em;max-width:none;font-size:clamp(15px,min(1.14vw,1.9vh),23px);line-height:1.38}.wave #today3 li{margin-bottom:.22em}.wave body #today3 span{-webkit-line-clamp:2}.wave #today3 li::before{color:var(--w-num,#a8281c);font-weight:600}
 .wave .ink{color:inherit}.wave .ink .ink-stroke,.wave .ink .over{display:none}
 .wave #menu{position:absolute;left:74.5vw;top:max(calc(var(--top) + 17.5vh),150px);gap:0}
 .wave #menu .ink{font-size:clamp(20px,3vh,38px);line-height:1.3;padding:.1em 14px .1em 0;transition:translate .5s cubic-bezier(.2,.8,.2,1)}
@@ -26,6 +26,7 @@ export const WAVE_CSS = `
 .wave #foot .ink:nth-child(even),.wave #power .ink:nth-child(even){rotate:1.2deg;border-radius:6px 4px 7px 5px}.wave #foot .lbl,.wave #power .lbl{text-shadow:none}
 .wave #foot .ink.hot,.wave #power .ink.hot{background:#841c12;translate:0 -3px}.wave #foot .ink::before,.wave #power .ink::before{content:none}
 .wave .ink:focus-visible{outline:2px solid var(--w-red);outline-offset:3px;border-radius:3px}.wave #foot .ink:focus-visible,.wave #power .ink:focus-visible{outline-color:#fbf5e4}
+.wave .leaf #song,.wave .leaf #menu,.wave .leaf #foot,.wave .open #song{opacity:0!important;pointer-events:none;transition:opacity .25s}.wave #foot,.wave #menu{transition:opacity .4s}
 .wave .leaving #home,.wave .leaving #song{transition:opacity .25s!important}
 @media (max-aspect-ratio:1/1){.wave #menu,.wave #song{left:58vw}}
 @media (prefers-reduced-motion:reduce){.wave .ink,.wave .ink::before,.wave #home,.wave #song{transition:none!important}}`;

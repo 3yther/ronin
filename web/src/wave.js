@@ -35,6 +35,8 @@ void main(){ vec2 f=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y),s=(f/uR-.5)*uV,zc=u
     vec2 rw=p+.06*(vec2(nn(p*6.+1.),nn(p*6.+8.))-.5)+.018*(vec2(nn(p*25.+4.),nn(p*25.+2.))-.5); float rub=nn(rw*4.3)*.40+nn(rw*12.)*.24+nn(rw*34.)*.16+nn(rw*92.)*.11+nn(rw*vec2(260.,140.))*.09,swp=(p.x/A)*.55+p.y*.35; vec3 r=paper; float dry=0.; float reg=1.-smoothstep(.55,.95,uIn);
     for(int i=0;i<5;i++){ float fi=float(i),k=clamp((uIn*6.1-fi*1.05)/1.35,0.,1.); vec2 of=vec2(sin(fi*2.4+1.),cos(fi*1.7))*.0042*reg*step(.5,fi); vec3 x=ink(q+of); float l=dot(x,vec3(.3,.59,.11)),b=x.b-x.r,K=max(mp(q+of,1.),step(q.x,.137)*step(q.y,.31)*smoothstep(.62,.5,l)),D=smoothstep(.36,.27,l)*(1.-K),M=smoothstep(.62,.52,l)*smoothstep(.10,.18,b)*(1.-D)*(1.-K),P=smoothstep(-.03,.02,b)*(1.-D)*(1.-M)*(1.-K),W=(1.-D)*(1.-M)*(1.-P)*(1.-K); float w=i==0?K:i==1?W:i==2?P:i==3?M:D; float on=smoothstep(0.,.16,k*1.45-swp*.95-rub*.30); r=mix(r,r*x/paper,w*on); if(i==1)dry=on; }
     col=r; sky*=mix(1.,dry,uNi); }
+  // the dark at the horizon starts a little lower than he printed it, so the list has clear sky behind it
+  col=mix(col,max(col,vec3(.945,.880,.835)),sky*smoothstep(.45,.53,p.y)*smoothstep(.705,.655,p.y)*smoothstep(.85,1.,uIn)*.82);
   float L=dot(col,vec3(.3,.59,.11));
   // dusk is one more colour of ink; night is the indigo print, and the moon is where nobody put any
   vec3 du=mix(col,col*mix(vec3(1.02,.80,.70),vec3(.86,.60,.62),smoothstep(.15,.72,p.y)),sky); du=mix(du,du*vec3(.90,.86,.98),1.-sky); col=mix(col,du,uDu);
