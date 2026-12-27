@@ -1,12 +1,12 @@
-// ASFA's front door. There are six ways in: the cuts and torii gates (gate.js) and five shot inside the live scene (ways.js).
-// Which one you get is dealt like cards, so all six come round before any comes back. Every one ends on the exact picture
+// ASFA's front door. There are four ways in: the cuts and torii gates (gate.js) and three shot inside the live scene (ways.js).
+// Which one you get is dealt like cards, so all four come round before any comes back. Every one ends on the exact picture
 // Command opens with, and then the real ASFA takes over, full screen. Everything else is one click away in ASFA's own top bar.
 import { createGate, T } from './gate.js';
 import { score, hush, play } from './score.js';
 const CSS = `
 .leaving .ui,.leaving #song,.leaving #star,.expanding #tone{opacity:0!important;transition:opacity .16s!important}
 #gate{position:fixed;inset:0;width:100%;height:100%;z-index:50;display:none;background:#05080d}#gate.on{display:block}`;
-export const WAYS = ['gate', 'expand', 'storm', 'moon', 'water', 'eye'], KEY = 'ronin.ways';
+export const WAYS = ['gate', 'expand', 'storm', 'water'], KEY = 'ronin.ways';
 
 export function createAsfa({ send, snap, still, expand: film, warm: rehearse }) {
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);

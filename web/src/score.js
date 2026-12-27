@@ -3,9 +3,7 @@
 import { X } from './expand.js';
 import { T, PASSES } from './gate.js';
 import { X as S } from './storm.js';
-import { X as M, CRACKS } from './moonfall.js';
 import { X as D } from './water.js';
-import { X as E } from './eye.js';
 let ac, out; const LOUD = .5;
 
 export function play(ac, dest, way, n) {
@@ -40,17 +38,6 @@ export function play(ac, dest, way, n) {
     const s = n + S.strike; air(s, .10, 9000, 3200, .4, [[.0015, 1.5], [.03, .8], [.095, .0001]]); [.0, .05, .115, .20, .27].forEach((d, i) => air(s + d, .16, 5200 - i * 600, 500, .5, [[.002, 1.05 - i * .14], [.03, .4], [.15, .0001]], { pan: i % 2 ? .5 : -.4 })); blow(s, 1.35, 122, 23, 1.9); cut(s + .01, .7, 0, 1.8);
     for (let i = 0; i < 9; i++) air(s + .16 + i * .13 + Math.random() * .05, .5, 260 - i * 14, 70, .7, [[.05, .62 * Math.exp(-i * .22) * (.6 + Math.random() * .7)], [.48, .0001]], { type: 'lowpass', pan: Math.random() * 1.4 - .7 });   // it rolls away over the hills
     air(n + S.climb, S.ride - S.climb + .1, 240, 2600, .7, [[.4, .20], [S.ride - S.climb - .05, .62], [S.ride - S.climb + .1, .0001]], { bend: 1 }); draw(n + S.climb + .2, n + S.core + .02, .72); tone(n + S.ride, S.core - S.ride, 60, 240, [[.4, .06], [S.core - S.ride - .04, .20], [S.core - S.ride, .0001]], { type: 'sawtooth', bend: 1 }); open(n + S.core);
-  } else if (way === 'moon') {
-    air(n, M.lift + .1, 420, 150, .7, [[.05, .3], [M.lift + .08, .0001]], { bend: 1 }); for (let i = 0; i < 16; i++) { const t = n + .15 + Math.pow(i / 16, .8) * (M.lift - .15); air(t, .03, 900 + i * 60, 500, 2, [[.002, .05 + .012 * i], [.028, .0001]], { pan: .3 }); }   // it shivers in the ground
-    const up = M.aim - M.lift; air(n + M.lift, up, 1500, 6400, 5, [[.10, .16], [up * .55, .20], [up - .02, .0001]], { bend: .9 }); tone(n + M.lift, up, 62, 92, [[up * .6, .30], [up, .0001]], { bend: 1 }); for (const [f, g] of [[2489, .05], [3729, .036], [6271, .02]]) tone(n + M.lift + .34, .9, f, f * 1.004, [[.03, g], [.86, .0001]]);   // steel leaving the ground, slowly
-    air(n + M.turn + .10, .46, 800, 380, 1.2, [[.22, .26], [.45, .0001]], { pan: .4 }); tone(n + M.aim, .07, 1800, 1500, [[.002, .10], [.06, .0001]], { type: 'triangle' });
-    const l = n + M.loose, r = M.hit - M.loose; blow(l, 1.25, 116, 27, 1.1); cut(l + .02, 1.1, .1, 1.3); air(l + .03, r, 420, 2700, .7, [[.05, .55], [r * .6, .5], [r - .05, .95], [r - .02, .0001]], { bend: 1 });
-    [[.72, .6], [.90, -.6]].forEach(([d, p]) => { air(l + d - .05, .24, 1500, 380, 1, [[.05, .9], [.23, .0001]], { pan: p }); tone(l + d - .02, .18, 96, 44, [[.01, .5], [.17, .0001]]); });   // past him, then past the gate
-    const h = n + M.hit; for (const [f, g] of [[1864.7, .16], [2793.8, .10], [4186, .07], [6644, .04]]) tone(h, 1.3, f, f * .999, [[.002, g], [1.25, .0001]]); tone(h, .3, 70, 38, [[.004, .7], [.28, .0001]]);   // one clear note, a very long way off
-    const stone = (t, g, p = 0) => { air(t, .07, 2600, 420, .8, [[.0015, g], [.025, g * .4], [.065, .0001]], { pan: p }); air(t + .005, .34, 420, 90, .7, [[.01, g * .9], [.32, .0001]], { type: 'lowpass', pan: p }); tone(t, .22, 96, 42, [[.003, g * .9], [.21, .0001]]); };
-    CRACKS.forEach((c, i) => { stone(n + c, .42 + i * .15, i % 2 ? .35 : -.35); for (let j = 0; j < 3 + i * 3; j++) air(n + c + .02 + Math.random() * .12, .02, 1500 + Math.random() * 2200, 700, 2, [[.001, .10 + .05 * i], [.018, .0001]], { pan: Math.random() * 1.4 - .7 }); });
-    const b = n + M.burst; blow(b, 1.3, 104, 22, 2.4); for (let i = 0; i < 16; i++) stone(b + Math.pow(Math.random(), 1.6) * 1.25, .16 + .42 * Math.random() * (1 - i / 22), Math.random() * 1.6 - .8); air(b, 1.9, 300, 70, .6, [[.03, .8], [.7, .42], [1.85, .0001]], { type: 'lowpass' }); open(b + .06);
-    air(b + .85, .8, 500, 1700, 1, [[.42, .34], [.78, .0001]], { pan: -.3 }); air(b + 1.0, .7, 620, 1500, 1, [[.36, .30], [.68, .0001]], { pan: .5 });   // the last pieces going by
   } else if (way === 'water') {
     const f0 = D.still - D.flood; air(n + D.flood, f0 + .1, 200, 460, .5, [[f0 * .4, .30], [f0 * .75, .40], [f0, .10], [f0 + .08, .0001]], { type: 'lowpass', bend: 1 }); air(n + .3, f0 - .2, 900, 1500, 1.2, [[f0 * .5, .05], [f0 - .25, .0001]]); for (let i = 0; i < 26; i++) { const t = n + .4 + Math.random() * (f0 - .6), f = 240 + Math.random() * 420; tone(t, .09, f, f * 1.7, [[.01, .045], [.085, .0001]], { pan: Math.random() * 1.2 - .6 }); }   // it rises without a splash
     const d = n + D.drop; tone(d, .10, 720, 1680, [[.003, .55], [.09, .0001]], { bend: .8 }); tone(d + .012, .5, 1244.5, 1240, [[.004, .12], [.48, .0001]]); tone(d + .16, .07, 980, 1900, [[.003, .20], [.065, .0001]], { bend: .8, pan: .2 }); for (const [f, g] of [[622.3, .07], [932.3, .05], [1864.7, .025]]) tone(d + .02, 1.6, f, f, [[.03, g], [1.5, .0001]]);
@@ -59,15 +46,6 @@ export function play(ac, dest, way, n) {
     const p = n + D.pass + .55; air(p, 1.3, 150, 330, .9, [[.55, .62], [1.25, .0001]], { type: 'lowpass', pan: -.4 }); air(p + .45, 1.1, 260, 170, 1, [[.35, .45], [1.05, .0001]], { type: 'lowpass', pan: .5 }); tone(p + .1, 1.4, 92, 61, [[.5, .26], [1.35, .0001]]);   // the weight of him going past
     const c = n + D.gather - .75, cl = D.arrive - D.gather + 1.85; for (const [f, g, w] of [[110, .13, 0], [164.8, .11, .25], [220, .10, .6], [277.2, .07, 1.0], [329.6, .07, 1.4], [493.9, .045, 1.8], [659.3, .035, 2.1]]) for (const q of [-1, 1]) tone(c + w, cl - w, f * (1 + q * .0025), f * (1 + q * .0025), [[.7, g * .5], [(cl - w) * .62, g], [cl - w, .0001]], { pan: q * .55, type: f < 300 ? 'triangle' : 'sine' });
     for (let i = 0; i < 46; i++) { const k = Math.pow(Math.random(), .6), t = c + .4 + k * 2.1, f = [1318.5, 1760, 2217.5, 2637, 3520][Math.random() * 5 | 0]; tone(t, .34, f, f, [[.01, .008 + .018 * k], [.32, .0001]], { pan: Math.random() * 1.8 - .9 }); } tone(n + D.gather + 1.60, 1.4, 88, 55, [[.05, .42], [1.3, .0001]]);
-  } else if (way === 'eye') {
-    air(n, E.cut, 320, 4200, .8, [[E.cut * .5, .22], [E.cut - .02, 1.15], [E.cut, .0001]], { bend: 1 }); tone(n, E.cut, 44, 130, [[E.cut - .03, .7], [E.cut, .0001]], { bend: 1 });   // and then nothing at all
-    air(n + E.cut + .08, E.dive - E.cut, 340, 480, 1.4, [[.5, .055], [1.2, .045], [E.dive - E.cut, .0001]]); tone(n + E.open, .04, 420, 300, [[.003, .05], [.036, .0001]]); tone(n + E.open + .083, .05, 380, 250, [[.003, .08], [.045, .0001]]);
-    const o = n + E.open + .166; tone(o, 1.1, 74, 33, [[.006, .95], [1.05, .0001]]); cut(o, .75, 0, 1.6); air(o, .5, 900, 260, .6, [[.01, .5], [.48, .0001]], { type: 'lowpass' }); for (const [f, g] of [[1760, .045], [2637, .035], [3951, .02]]) tone(n + E.glint, .8, f, f * 1.002, [[.10, g], [.78, .0001]], { pan: .2 });
-    const s = n + E.snap, w = E.lock - E.snap; air(s - .10, .10, 700, 6200, 1.2, [[.09, .55], [.1, .0001]], { bend: 1 }); air(s, .14, 7600, 1500, .7, [[.002, 1.0], [.13, .0001]]); blow(s, .95, 128, 30, 1.0); for (const [f, g] of [[3322, .06], [4978, .045]]) tone(s, .9, f, f * 1.01, [[.004, g], [.85, .0001]]);
-    for (const [f, g] of [[55, .30], [82.4, .20], [110, .14], [164.8, .08]]) for (const q of [-1, 1]) tone(s + .12, w - .12, f * (1 + q * .004), f * 1.12 * (1 + q * .004), [[.3, g * .45], [w - .2, g], [w - .12, .0001]], { pan: q * .5, type: 'sawtooth', bend: 1 });   // it opens, and it burns
-    air(s + .15, w - .15, 500, 2300, .9, [[.35, .20], [w - .22, .55], [w - .15, .0001]], { bend: 1 }); for (let i = 0; i < 30; i++) air(s + .2 + Math.random() * (w - .3), .05, 900 + Math.random() * 1900, 600, 1.6, [[.004, .05 + .10 * Math.random()], [.046, .0001]], { pan: Math.random() * 1.2 - .1 }); for (let i = 0; i < 6; i++) tone(s + .22 + i * .11, .5, [659.3, 740, 880, 987.8, 1108.7, 1318.5][i], [659.3, 740, 880, 987.8, 1108.7, 1318.5][i], [[.02, .05], [.48, .0001]], { pan: i % 2 ? .4 : -.4 });
-    const k = n + E.lock; cut(k, 1.0, 0, 1.9); blow(k, 1.0, 112, 27, 1.1); tone(k, .05, 1500, 900, [[.002, .30], [.045, .0001]], { type: 'square' });
-    draw(n + E.dive, n + E.inside + .36, .95); open(n + E.inside + .34);
   } else {
     air(n, X.still + .06, 260, 1900, .8, [[X.still - .04, .42], [X.still + .05, .0001]], { bend: 1 }); tone(n + X.still, .5, 64, 36, [[.006, .6], [.45, .0001]]);
     air(n + X.still, 1.24, 130, 520, .8, [[.7, .34], [X.blade - X.still - .06, .6], [X.blade - X.still - .02, .0001]], { bend: 1 }); tone(n + X.still, X.blade - X.still, 33, 58, [[.9, .42], [X.blade - X.still - .02, .0001]], { bend: 1 });
