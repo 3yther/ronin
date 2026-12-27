@@ -37,7 +37,7 @@ npm run web
 | Path | What's in it |
 | --- | --- |
 | `app/main.swift` | The macOS app: the desktop-level window, WKWebView, battery, weather, music and app launching |
-| `web/src/` | The three.js scene and its shaders. `main.js` is the entry point and `cut.js` is the sword Easter egg, `torii.js` the gates, `gate.js` the first way into ASFA and `ways.js` the other five (`expand.js`, `storm.js`, `moonfall.js`, `water.js`, `eye.js`, which share `film.js` and `bolts.js`), `asfa.js` which one you get, `birth.js` the ending they share, `score.js` their sound, `mind.js` the picture ASFA opens with |
+| `web/src/` | The three.js scene and its shaders. `main.js` is the entry point and `cut.js` is the sword Easter egg, `torii.js` the gates, `gate.js` the first way into ASFA and `ways.js` the other five (`expand.js`, `storm.js`, `moonfall.js`, `water.js`, `eye.js`, which share `film.js` and `bolts.js`; `moonrock.js` is the moon that comes apart and `koi.js` the carp), `asfa.js` which one you get, `birth.js` the ending they share, `score.js` their sound, `mind.js` the picture ASFA opens with |
 | `web/dist/` | The built scene, textures and font that get bundled into the app |
 | `art/` | Scripts that generate the mountain and scroll textures |
 
