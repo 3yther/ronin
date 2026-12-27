@@ -202,6 +202,8 @@ final class Ears {
 final class Asfa: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     static let base = "http://127.0.0.1:5050"
     var onSettled: (() -> Void)?
+    /// ASFA's System page has changed which desktop you want.
+    var onDesk: ((String) -> Void)?
     private(set) var web: WKWebView!, window: AsfaPanel!
     private var loaded = false, wanted = false, failed = false, turn = 0
     private let ears = Ears()
@@ -215,6 +217,8 @@ final class Asfa: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
       const old = document.getElementById('nav-logout');
       if (old) { const b = old.cloneNode(false); old.replaceWith(b); dress(b); }
       else { const b = document.createElement('button'); b.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:8px 14px;font:600 13px ui-monospace,Menlo,monospace;color:#00d9ff;background:rgba(0,4,8,.8);border:1px solid rgba(0,217,255,.45);border-radius:6px;cursor:pointer'; dress(b); document.body.append(b); }
+      // With the Great Wave chosen, the desktop is the home screen, so ASFA's logo leads back to it.
+      addEventListener('click', e => { if (e.metaKey || e.ctrlKey || !e.target.closest || !e.target.closest('.nav-logo[data-desktop]')) return; e.preventDefault(); e.stopImmediatePropagation(); go(); }, true);
       const busy = () => [...document.querySelectorAll('dialog[open],[role=dialog],[aria-modal=true],[class*=modal],[class*=drawer]')].some(e => { if (!e.checkVisibility || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false; const r = e.getBoundingClientRect(); return r.width > 60 && r.height > 60 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; });
       let was = false; addEventListener('keydown', e => { if (e.key === 'Escape') was = busy(); }, true);
       addEventListener('keydown', e => { const t = e.target; if (e.key !== 'Escape' || was || e.defaultPrevented || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return; go(); }); })();
@@ -298,7 +302,8 @@ final class Asfa: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageH
 
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
         guard m.frameInfo.isMainFrame, m.frameInfo.securityOrigin.host == "127.0.0.1", m.frameInfo.securityOrigin.port == 5050 else { return }
-        if m.name == "asfaMic" { m.body as? String == "start" ? ears.start() : ears.stop() } else { close() }
+        if m.name == "asfaMic" { m.body as? String == "start" ? ears.start() : ears.stop() }
+        else if let d = m.body as? String, d.hasPrefix("desk:") { onDesk?(String(d.dropFirst(5))) } else { close() }
     }
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) { loaded = true; if wanted { show() } }
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) {
@@ -335,7 +340,14 @@ final class Delegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler, N
     let store = Store()
     var window: DesktopWindow!, web: SceneView!, status: NSStatusItem!, settings: NSWindow?
     let music = Music(), weather = Weather(), vault = Vault()
-    lazy var asfa: Asfa = { let a = Asfa(); a.onSettled = { [weak self] in self?.send(["type": "asfaClosed"]) }; return a }()
+    lazy var asfa: Asfa = { let a = Asfa(); a.onSettled = { [weak self] in self?.send(["type": "asfaClosed"]) }; a.onDesk = { [weak self] in self?.choose($0) }; return a }()
+    /// Which desktop is up: "samurai" or "wave". Chosen in ASFA, and kept here so the right one is there from the first frame.
+    var desk: String { UserDefaults.standard.string(forKey: "desk") == "wave" ? "wave" : "samurai" }
+    func choose(_ d: String) {
+        guard d == "wave" || d == "samurai", d != desk else { return }
+        if test == nil { UserDefaults.standard.set(d, forKey: "desk") }
+        send(["type": "desk", "name": d])
+    }
     var previewing = 0, away = false
     var hotKey: EventHotKeyRef?, hidden: [NSRunningApplication] = [], ready = false, reload: DispatchWorkItem?
     let test = ProcessInfo.processInfo.environment["RONIN_TEST"]   // folder for self-test pictures
@@ -357,7 +369,7 @@ final class Delegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler, N
         window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]
         window.contentView = web
         applyLevel(); place()
-        web.load(URLRequest(url: URL(string: "ronin://app/index.html")!))
+        web.load(URLRequest(url: URL(string: "ronin://app/index.html?desk=\(ProcessInfo.processInfo.environment["RONIN_DESK"] ?? desk)")!))
         window.orderFront(nil)
         store.onChange = { [weak self] in self?.changed() }
 
@@ -420,7 +432,7 @@ final class Delegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler, N
         URLSession.shared.dataTask(with: q) { [weak self] d, r, _ in DispatchQueue.main.async {
             guard let self else { return }
             var ok = false
-            if (r as? HTTPURLResponse)?.statusCode == 200, let d, var j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] { j["type"] = "morning"; self.send(j); ok = true }
+            if (r as? HTTPURLResponse)?.statusCode == 200, let d, var j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] { if let d = j["desktop"] as? String { self.choose(d) }; j["type"] = "morning"; self.send(j); ok = true }
             self.morningTimer = Timer.scheduledTimer(withTimeInterval: ok ? 600 : 30, repeats: false) { [weak self] _ in self?.sendMorning() }
         } }.resume()
     }

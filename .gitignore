@@ -8,7 +8,8 @@ characters/
 web/dist/chars_all/
 web/dist/animtest.*
 web/dist/vrmtest.*
-web/dist/sheet.*
+web/dist/sheet.html
+web/dist/sheet.js
 web/dist/t3.*
 
 # fight films made with Kling (generated per user, not redistributed)
