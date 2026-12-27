@@ -6,7 +6,7 @@ import { U, terrain } from './common.js';
 import { painter, clamp, sm, mix, span, out, kick, seeded } from './film.js';
 import { N as SP } from './mind.js';
 import { createKoi } from './koi.js';
-export const X = { flood: .12, still: 2.42, drop: 2.56, turn: 2.92, under: 3.64, pass: 3.42, gather: 4.96, arrive: 7.10 };
+export const X = { flood: .12, still: 3.00, drop: 3.12, turn: 3.46, under: 4.18, pass: 3.92, gather: 5.72, arrive: 7.85 };
 const LUM = new THREE.Vector3(.35, .95, 1);
 
 export function createWater({ cam, renderer, kat, ron, stars, birth, mind }) {
@@ -57,9 +57,9 @@ export function createWater({ cam, renderer, kat, ron, stars, birth, mind }) {
     cam.updateMatrixWorld(); cam.matrixWorld.extractBasis(R1, U1, F1); F1.negate(); const u = slow(g), ha = 1.1 + (ra.L - 1.1) * u, hb = ha < ra.s0 ? 1.3 + (rb.s0 - 1.3) * Math.pow((ha - 1.1) / (ra.s0 - 1.1), .9) : rb.s0 + (ha - ra.s0) / (ra.L - ra.s0) * (rb.L - rb.s0); at(ra, ha, u, 1.72, 1.50, A, 0); at(rb, hb, u, 1.45, 1.42, B, 3);
     const ca = renderer.getClearAlpha(); renderer.getClearColor(cc); renderer.setClearColor(0, 0); renderer.setRenderTarget(krt); renderer.clear(); renderer.render(ks, kcam); renderer.setClearColor(cc, ca); P.tk.value = krt.texture; }
   const R1 = new THREE.Vector3(), U1 = new THREE.Vector3(), F1 = new THREE.Vector3(), q3 = new THREE.Vector3(), z3 = new THREE.Vector3(0, .1, .9), U3m = new THREE.Vector3(), L3 = L;
-  const slow = g => .5 * g + .5 * (g < .5 ? 2 * g * g : 1 - 2 * (1 - g) * (1 - g)) * .6 + .2 * g; // unhurried as he passes, and gathering way after
+  const slow = g => .42 * g + .58 * Math.pow(g, 1.7); // unhurried as he passes, and gathering way after
   let seated = false; function seats() { if (seated) return; seated = true; const r = seeded(777), A = mind.from.array; for (let i = 0; i < SP; i++) { const an = r() * 6.283, z = -7 + 17.5 * Math.pow(r(), 1.3), w = 1.1 + (12.6 - z) * .42 * (.15 + Math.pow(r(), .55)); A[i * 3] = Math.cos(an) * w * 1.35; A[i * 3 + 1] = Math.sin(an) * w * .8; A[i * 3 + 2] = z; } mind.from.needsUpdate = true; }
-  const level = t => { const h = 1.62; const k = span(X.flood, X.still, t); return t < X.flood ? -5 : mix(-.14, h, .62 * k + .38 * k * k * (3 - 2 * k)); };
+  const level = t => { const h = 1.62; const k = span(X.flood, X.still, t); return t < X.flood ? -5 : mix(-.14, h, .30 * k + .70 * Math.pow(k, 1.35) * (1.55 - .55 * k)); };
   const from = new THREE.Vector3();
   function camera(t) { const tall = cam.aspect < 1, f0 = cam.fov; from.copy(cam.position); const h = level(t), u = sm(X.flood + .1, X.still - .1, t), sway = .012 * Math.sin(t * 1.7); U.uZoom.value = sm(0, .5, t);
     const y0 = Math.max(mix(from.y, h + .62, u), h + .34), z0 = mix(from.z, 5.75, u); qa.copy(cam.quaternion);
