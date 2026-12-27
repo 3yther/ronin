@@ -230,11 +230,14 @@ const asfaBtn=()=>{const b=btn('ASFA',45,()=>asfa.enter(),'red');b.addEventListe
 const morning=createMorning({open:p=>asfa.enter(p)});
 function build(){
   const m=$('#menu');m.innerHTML='';data.menu.map(byId).filter(Boolean).slice(0,8).forEach((a,i)=>m.append(btn(a.name,i+3,e=>launch(a.id,e.clientX||undefined,e.clientY||undefined))));
-  const f=$('#foot');f.innerHTML='';{if(GAMES)f.append(btn('Games',41,()=>go('games'),'red'));f.append(btn('All apps',42,()=>scroll(true),'red'),btn('Notes',44,()=>vault.panel(true),'red'),asfaBtn(),btn('Power',43,()=>power(true),'red'));}
+  const f=$('#foot');f.innerHTML='';{if(GAMES)f.append(btn('Games',41,()=>go('games'),'red'));{const b=btn('Today',46,()=>today(),'red');b.id='todayb';b.ariaExpanded='false';f.append(b);}today(false);f.append(btn('All apps',42,()=>scroll(true),'red'),btn('Notes',44,()=>vault.panel(true),'red'),asfaBtn(),btn('Power',43,()=>power(true),'red'));}
   const pw=$('#power');pw.innerHTML='';[['Lock','lock'],['Sleep','sleep'],['Restart','restart'],['Shut down','shutdown']].forEach(([t,a],i)=>pw.append(btn(t,61+i,()=>{power(false);send({type:'power',action:a});},'red')));pw.append(btn('Cancel',66,()=>power(false)));
   const r=document.documentElement.style,i=data.insets||{};for(const k of ['top','bottom','left','right'])r.setProperty('--'+k,(i[k]||0)+'px');
   layout();
 }
+// On the Great Wave the day and its list wait behind the Today seal. Pressing anywhere else puts them away again.
+function today(on=!document.body.classList.contains('today')){document.body.classList.toggle('today',on);const b=$('#todayb');if(b)b.ariaExpanded=String(on);}
+addEventListener('click',e=>{if(!e.target.closest?.('#todayb,#home header'))today(false);},true);
 function power(on){document.body.classList.toggle('power',on);layout();(on?$('#power'):$('#foot')).firstElementChild?.focus({preventScroll:true});document.activeElement?.blur();}
 function music(m){const s=$('#song');document.body.classList.toggle('music',!!m);if(!m)return;const t=m.name||'Nothing playing';if($('#title').textContent!==t){$('#title').textContent=t;s.classList.remove('swap');void s.offsetWidth;s.classList.add('swap');}$('#artist').textContent=m.artist||m.app||'';s.classList.toggle('paused',!m.playing);controls(!!m.playing);}
 function status(m){const b=[];if(m.place)place=m.place;if(m.weather){b.push(`${Math.round(m.weather.temp)}° ${m.weather.text}`);const w=m.weather;Object.assign(wx,{rain:w.rain,snow:w.snow,cloud:w.cloud,temp:w.temp,thunder:!!w.thunder});}aim();wave.on&&wave.light();if(m.battery!=null)b.push(`Battery ${m.battery}%${m.charging?', charging':''}`);$('#wx').innerHTML='';b.forEach(t=>{const p=document.createElement('p');p.textContent=t;$('#wx').append(p);});}
@@ -276,6 +279,7 @@ addEventListener('keydown',e=>{
   if(document.body.classList.contains('open')){const cols=Math.max(1,getComputedStyle($('#grid')).gridTemplateColumns.split(' ').length);const mv={ArrowRight:1,ArrowLeft:-1,ArrowDown:cols,ArrowUp:-cols}[e.key];
     if(e.key==='Escape')scroll(false);else if(mv&&list.length){e.preventDefault();sel=clamp(sel+mv,0,list.length-1);mark();}else if(e.key==='Enter'&&list[sel]&&e.target.id!=='close'){e.preventDefault();const a=list[sel];scroll(false);launch(a.id);}return;}
   if(e.metaKey||e.ctrlKey)return;
+  if(e.key==='Escape'&&document.body.classList.contains('today')){today(false);return;}
   if(document.body.classList.contains('power')&&e.key==='Escape'){power(false);return;}
   if(view==='games'){if(e.key==='ArrowRight')snap(Math.round(gi)+1);else if(e.key==='ArrowLeft')snap(Math.round(gi)-1);else if(e.key==='Escape')go('home');else if(e.key==='Enter'&&e.target.tagName!=='BUTTON')play(Math.round(gi));else if(/^[a-z0-9]$/i.test(e.key)){e.preventDefault();scroll(true,e.key);}return;}
   if(e.key==='ArrowRight')go('games');else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const b=[...document.querySelectorAll('#menu button,#foot button,#power button')].filter(b=>b.offsetParent&&getComputedStyle(b).visibility!=='hidden'),i=b.indexOf(document.activeElement);b[(i+(e.key==='ArrowDown'?1:-1)+b.length)%b.length]?.focus();}
