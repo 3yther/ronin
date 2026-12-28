@@ -20,7 +20,8 @@ export function createAsfa({ send, snap, still, wave, expand: film, warm: rehear
   // Only Command has the hive mind they all end on, so other pages get the gates, ending in the dark.
   function enter(to = home, want) {
     if (leaving) return; path = to;
-    if (wave.on && !still) { leaving = true; sent = false; document.body.classList.add('leaving'); send({ type: 'asfaLoad', path }); wave.leave(arrive); return; }   // the print has its own way out if (path === home) warm(want); else if (!ready) warm(); leaving = true; sent = false; const way = still || path !== home ? 'gate' : next, img = way === 'gate' && !still ? snap() : null; document.body.classList.add('leaving'); document.body.classList.toggle('expanding', way !== 'gate');
+    if (wave.on && !still) { leaving = true; sent = false; document.body.classList.add('leaving'); send({ type: 'asfaLoad', path }); wave.leave(arrive); return; }   // the print has its own way out
+    if (path === home) warm(want); else if (!ready) warm(); leaving = true; sent = false; const way = still || path !== home ? 'gate' : next, img = way === 'gate' && !still ? snap() : null; document.body.classList.add('leaving'); document.body.classList.toggle('expanding', way !== 'gate');
     send({ type: 'asfaLoad', path: path === home && !still ? '/?in=expand' : path });   // the page loads behind the passage, so it is ready on arrival
     if (path === home) { last = way; if (deck[0] === way) deck.shift(); else deck = deck.filter(w => w !== way); keep(); next = ''; }
     if (still) arrive(); else { score(way); way === 'gate' ? gate.play(img, arrive, path === home) : film.pick(way).play(arrive); }
